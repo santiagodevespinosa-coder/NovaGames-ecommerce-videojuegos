@@ -1,6 +1,5 @@
-// src/components/juegos/RequisitosSistema.tsx
 import { useMemo, useState } from 'react';
-import { playClick } from '../../utils/novaAudio';
+import { playClick } from '../../../utils/novaAudio';
 
 type RigPresetId = 'entry' | 'sweet' | 'ultra' | 'auto';
 type ResolutionId = '1080p' | '1440p' | '4K';
@@ -32,12 +31,51 @@ function detectWebGLGpu(): string {
   }
 }
 
-function estimateAutoFps(gpuName: string): number {
+interface NavigatorWithDeviceMemory extends Navigator {
+  deviceMemory?: number;
+}
+
+interface DetectedHardware {
+  gpu: string;
+  cpu: string;
+  ram: string;
+  cores: number | null;
+}
+
+function detectSystemHardware(): DetectedHardware {
+  const nav = navigator as NavigatorWithDeviceMemory;
+  const cores =
+    typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency > 0
+      ? nav.hardwareConcurrency
+      : null;
+  const memoryGb =
+    typeof nav.deviceMemory === 'number' && nav.deviceMemory > 0
+      ? nav.deviceMemory
+      : null;
+
+  return {
+    gpu: detectWebGLGpu(),
+    cpu: cores !== null ? `${cores} hilos lógicos` : 'CPU no expuesta',
+    ram:
+      memoryGb !== null
+        ? memoryGb >= 8
+          ? '8+ GB RAM'
+          : `${memoryGb} GB RAM`
+        : 'RAM no expuesta',
+    cores,
+  };
+}
+
+function estimateAutoFps(gpuName: string, cores: number | null): number {
   const lower = gpuName.toLowerCase();
-  if (/4090|4080|4070|7900|7800|3080|3090|m3 max|m4/.test(lower)) return 138;
-  if (/3060|3070|4060|6700|6800|2070|2080|m2|m3/.test(lower)) return 96;
-  if (/1660|1650|1060|1070|580|6600|iris|radeon/.test(lower)) return 64;
-  return 78;
+  let base = 78;
+  if (/4090|4080|4070|7900|7800|3080|3090|m3 max|m4/.test(lower)) base = 138;
+  else if (/3060|3070|4060|6700|6800|2070|2080|m2|m3/.test(lower)) base = 96;
+  else if (/1660|1650|1060|1070|580|6600|iris|radeon/.test(lower)) base = 64;
+
+  if (cores !== null && cores <= 4) return Math.round(base * 0.85);
+  if (cores !== null && cores >= 12) return Math.round(base * 1.05);
+  return base;
 }
 
 const PRESETS: RigProfile[] = [
@@ -76,17 +114,20 @@ const RES_MULTIPLIER: Record<ResolutionId, number> = {
 export function RequisitosSistema() {
   const [selectedRig, setSelectedRig] = useState<RigPresetId>('sweet');
   const [resolution, setResolution] = useState<ResolutionId>('1080p');
-  const detectedGpu = useMemo(() => detectWebGLGpu(), []);
+  const detectedHardware = useMemo(() => detectSystemHardware(), []);
 
   const activeProfile: RigProfile =
     selectedRig === 'auto'
       ? {
           id: 'auto',
           label: 'Mi PC (Auto)',
-          gpu: detectedGpu,
-          cpu: 'Detección WebGL',
-          ram: 'Navegador',
-          baseFps1080: estimateAutoFps(detectedGpu),
+          gpu: detectedHardware.gpu,
+          cpu: detectedHardware.cpu,
+          ram: detectedHardware.ram,
+          baseFps1080: estimateAutoFps(
+            detectedHardware.gpu,
+            detectedHardware.cores
+          ),
         }
       : PRESETS.find((p) => p.id === selectedRig) ?? PRESETS[1];
 
@@ -110,11 +151,10 @@ export function RequisitosSistema() {
           Requerimientos del Sistema &amp; Simulador FPS
         </h3>
         <span className="font-mono text-[11px] text-primario uppercase tracking-widest">
-          Hardware Profiler // 64-Bit
+          Hardware Profiler
         </span>
       </div>
 
-      {/* Simulador Interactivo */}
       <div className="mb-6 p-4 sm:p-5 rounded-xl bg-[#070B14]/85 border border-primario/25">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex flex-wrap gap-2">
@@ -147,7 +187,7 @@ export function RequisitosSistema() {
                   : 'nova-btn-outline text-primario hover:text-white'
               }`}
             >
-              Detectar Mi GPU
+              Detectar Mi PC
             </button>
           </div>
 
@@ -196,7 +236,6 @@ export function RequisitosSistema() {
         </div>
       </div>
 
-      {/* Tabla Mínimos / Recomendados */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-[13px] text-texto-secundario leading-relaxed">
         <div className="bg-[#070B14]/70 border border-borde rounded-lg p-4">
           <strong className="text-primario text-xs uppercase tracking-wider block mb-2">

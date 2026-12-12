@@ -1,5 +1,5 @@
-// src/components/admin/ListaJuegosAdmin.tsx
 import type { Juego } from '../../types';
+import { formatearPrecio } from '../../utils/precio';
 
 interface ListaJuegosAdminProps {
   juegos: Juego[];
@@ -20,7 +20,7 @@ export function ListaJuegosAdmin({ juegos }: ListaJuegosAdminProps) {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <strong className="text-texto-principal">{j.titulo}</strong>
               <span className="text-texto-secundario text-[13px]">
-                Stock: {j.stock} | ${j.precio}
+                {formatearPrecio(j.precio)}
               </span>
             </div>
             <span className="text-xs text-primario">ID: {j.id}</span>

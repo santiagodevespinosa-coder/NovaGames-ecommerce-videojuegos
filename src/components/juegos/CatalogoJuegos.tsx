@@ -1,9 +1,11 @@
-// src/components/juegos/CatalogoJuegos.tsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { CartaJuego } from './CartaJuego';
 import { CarruselDestacados } from './CarruselDestacados';
 import storeIcon from '../../assets/store.webp';
 import type { Genero, Juego } from '../../types';
+
+// ESTE COMPONENTE RECIBE JUEGOS Y DA LA OPCION DE FILTRARLOS, NO TIENE LOGICA DE NEGOCIO
+// ES IRRELEVANTE
 
 interface CatalogoJuegosProps {
   juegos: Juego[];
@@ -14,14 +16,14 @@ interface CatalogoJuegosProps {
   onActiveGameChange?: (imagenUrl?: string) => void;
 }
 
-export const CatalogoJuegos: React.FC<CatalogoJuegosProps> = ({
+export function CatalogoJuegos({
   juegos,
   generos = [],
   filtroBusqueda,
   cargando = false,
   juegosEnBiblioteca = [],
   onActiveGameChange,
-}) => {
+}: CatalogoJuegosProps) {
   const [generoSeleccionado, setGeneroSeleccionado] = useState<number | null>(null);
 
   const juegosFiltrados = juegos.filter((juego) => {
@@ -38,14 +40,12 @@ export const CatalogoJuegos: React.FC<CatalogoJuegosProps> = ({
 
   return (
     <>
-      {/* 🌟 Blade Pillars Full-Bleed Destacados (Se oculta si hay búsqueda o filtro activo) */}
       {!filtroBusqueda && generoSeleccionado === null && (
         <CarruselDestacados juegos={juegos} onActiveGameChange={onActiveGameChange} />
       )}
 
       <div className="max-w-[1600px] mx-auto">
 
-      {/* 🎯 Filtro por Género */}
       {generos.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 mb-6">
           <button
@@ -81,7 +81,6 @@ export const CatalogoJuegos: React.FC<CatalogoJuegosProps> = ({
         </div>
       )}
 
-      {/* 🏷️ Título de la Sección */}
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-3">
           <img
@@ -103,7 +102,6 @@ export const CatalogoJuegos: React.FC<CatalogoJuegosProps> = ({
         </span>
       </div>
 
-      {/* 🎮 Grilla Fluida de Tarjetas tipo Póster */}
       {cargando ? (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-7 pb-10">
           {Array.from({ length: 6 }).map((_, idx) => (
@@ -136,4 +134,4 @@ export const CatalogoJuegos: React.FC<CatalogoJuegosProps> = ({
       </div>
     </>
   );
-};
+}

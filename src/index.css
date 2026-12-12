@@ -83,7 +83,6 @@
   box-shadow: 0 0 14px rgba(168, 85, 247, 0.25);
 }
 
-/* Custom dark-navy & cyan scrollbars */
 * {
   scrollbar-width: thin;
   scrollbar-color: #23324a #070b14;

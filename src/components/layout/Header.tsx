@@ -1,17 +1,12 @@
-// src/components/layout/Header.tsx
 import { useLocation, useNavigate } from 'react-router-dom';
-import type { Usuario } from '../../types';
+import { useAuth } from '../../hooks/useAuth';
 import { playClick } from '../../utils/novaAudio';
 import { navigateWithTransition } from '../../utils/viewTransition';
 
 interface HeaderProps {
   terminoBusqueda: string;
   onBusquedaChange: (valor: string) => void;
-  usuarioLogueado: Usuario | null;
-  onAbrirLogin: (modo?: 'login' | 'register') => void;
-  onCerrarSesion: () => void;
   onAbrirMenu?: () => void;
-  onAbrirPalette?: () => void;
   sfxEnabled?: boolean;
   onToggleSfx?: () => void;
 }
@@ -19,16 +14,18 @@ interface HeaderProps {
 export function Header({
   terminoBusqueda,
   onBusquedaChange,
-  usuarioLogueado,
-  onAbrirLogin,
-  onCerrarSesion,
   onAbrirMenu,
-  onAbrirPalette,
   sfxEnabled = false,
   onToggleSfx,
 }: HeaderProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { usuarioLogueado, abrirModalAuth, cerrarSesion } = useAuth();
+
+  const handleCerrarSesion = () => {
+    cerrarSesion();
+    navigate('/');
+  };
 
   const puedeAdministrar =
     usuarioLogueado?.tipoUsuario === 'Admin' ||
@@ -78,17 +75,6 @@ export function Header({
             </button>
           )}
         </div>
-        {onAbrirPalette && (
-          <button
-            type="button"
-            onClick={onAbrirPalette}
-            title="Abrir NovaJump (Ctrl+K)"
-            className="hidden sm:inline-flex items-center gap-1.5 nova-blade-chamfer bg-[#0E1626]/90 border border-primario/25 hover:border-primario text-texto-secundario hover:text-primario px-3 py-2 font-mono text-[11px] font-bold shrink-0 cursor-pointer transition-colors"
-          >
-            <span>Jump</span>
-            <kbd className="text-[10px] text-primario">Ctrl+K</kbd>
-          </button>
-        )}
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
@@ -146,7 +132,7 @@ export function Header({
             </div>
 
             <button
-              onClick={onCerrarSesion}
+              onClick={handleCerrarSesion}
               className="nova-blade-chamfer bg-transparent text-[#EF4444] border border-[#EF4444]/60 hover:border-[#EF4444] py-1.5 px-4 font-semibold text-xs cursor-pointer transition-colors"
             >
               Cerrar Sesión
@@ -155,14 +141,14 @@ export function Header({
         ) : (
           <div className="flex items-center gap-2.5">
             <button
-              onClick={() => onAbrirLogin('login')}
+              onClick={() => abrirModalAuth('login')}
               className="nova-btn-outline nova-blade-chamfer text-texto-principal py-[9px] px-5 font-bold text-[13px] cursor-pointer"
             >
               Iniciar Sesión
             </button>
 
             <button
-              onClick={() => onAbrirLogin('register')}
+              onClick={() => abrirModalAuth('register')}
               className="nova-btn-primary nova-blade-chamfer text-white py-[9px] px-5 font-bold text-[13px] cursor-pointer"
             >
               Registrarse

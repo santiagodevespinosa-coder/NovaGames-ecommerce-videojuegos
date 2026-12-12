@@ -1,4 +1,3 @@
-// src/utils/viewTransition.ts
 import type { NavigateFunction } from 'react-router-dom';
 
 type ViewTransitionDocument = Document & {

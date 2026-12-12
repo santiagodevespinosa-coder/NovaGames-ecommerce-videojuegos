@@ -1,9 +1,8 @@
-// src/components/layout/Sidebar.tsx
 import { useLocation, useNavigate } from 'react-router-dom';
 import logoNovaGames from '../../assets/logo_nova_games.webp';
 import libraryIcon from '../../assets/library.webp';
 import storeIcon from '../../assets/store.webp';
-import type { JuegoBiblioteca } from '../juegos/BibliotecaJuegos';
+import type { JuegoBiblioteca } from '../biblioteca/BibliotecaJuegos';
 import { playClick } from '../../utils/novaAudio';
 import { navigateWithTransition } from '../../utils/viewTransition';
 
@@ -112,7 +111,6 @@ export function Sidebar({
           </button>
         </nav>
 
-        {/* Acceso rápido a juegos instalados */}
         <div className="mt-7 pt-5 border-t border-primario/15">
           <span className="block px-3 mb-2.5 font-mono text-[10px] font-bold uppercase tracking-widest text-texto-secundario">
             Instalados ({instalados.length})
@@ -138,7 +136,6 @@ export function Sidebar({
           )}
         </div>
 
-        {/* Estado del Launcher */}
         <div className="mt-auto pt-5">
           <div className="rounded-xl bg-[#0B1220]/85 border border-primario/20 px-3.5 py-3 flex items-center justify-between">
             <div>

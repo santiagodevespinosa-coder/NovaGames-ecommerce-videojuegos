@@ -1,4 +1,3 @@
-// src/services/bibliotecaService.ts
 import { apiFetch } from './apiClient';
 import type { BibliotecaItem } from '../types';
 

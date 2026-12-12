@@ -1,5 +1,4 @@
-// src/components/juegos/KeycardMintModal.tsx
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Juego } from '../../types';
 import { getPortraitImageUrl } from '../../utils/gameImages';
@@ -19,10 +18,10 @@ function buildTargetKey(gameId: number): string {
   return `NOVA-${seg1}-${seg2}`;
 }
 
-export const KeycardMintModal: React.FC<KeycardMintModalProps> = ({
+export function KeycardMintModal({
   juego,
   onClose,
-}) => {
+}: KeycardMintModalProps) {
   const navigate = useNavigate();
   const [revealedCount, setRevealedCount] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
@@ -60,7 +59,7 @@ export const KeycardMintModal: React.FC<KeycardMintModalProps> = ({
     })
     .join('');
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;

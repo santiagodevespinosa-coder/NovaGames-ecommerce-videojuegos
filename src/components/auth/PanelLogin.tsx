@@ -1,5 +1,4 @@
-// src/components/auth/PanelLogin.tsx
-import React, { useState } from 'react';
+import { useActionState, useState } from 'react';
 import { authService } from '../../services/authService';
 import type { Usuario } from '../../types';
 
@@ -9,48 +8,131 @@ interface PanelLoginProps {
   onCerrar: () => void;
 }
 
+interface PanelLoginFormProps {
+  modo: 'login' | 'register';
+  onLoginExitoso: (usuario: Usuario) => void;
+}
+
+interface LoginFormState {
+  error: string | null;
+  nombreUsuario: string;
+  email: string;
+}
+
+const INITIAL_STATE: LoginFormState = {
+  error: null,
+  nombreUsuario: '',
+  email: '',
+};
+
 const inputClass =
   'w-full py-3 px-3.5 bg-bg-superficie/90 border border-borde rounded-lg text-texto-principal text-sm box-border outline-none transition-all focus:border-primario focus:shadow-[0_0_12px_rgba(56,189,248,0.2)]';
 const labelClass = 'block text-[13px] text-texto-secundario mb-1.5';
 
-export const PanelLogin: React.FC<PanelLoginProps> = ({
+function PanelLoginForm({ modo, onLoginExitoso }: PanelLoginFormProps) {
+  const [state, formAction, isPending] = useActionState(
+    async (
+      _prevState: LoginFormState,
+      formData: FormData
+    ): Promise<LoginFormState> => {
+      const nombreUsuario = String(formData.get('nombreUsuario') ?? '').trim();
+      const email = String(formData.get('email') ?? '').trim();
+      const password = String(formData.get('password') ?? '');
+
+      try {
+        const datos =
+          modo === 'login'
+            ? await authService.login({ email, password })
+            : await authService.signup({
+                nombreUsuario,
+                email,
+                password,
+                tipoUsuario: 'Cliente',
+              });
+
+        onLoginExitoso(datos.usuario);
+        return INITIAL_STATE;
+      } catch (err: unknown) {
+        return {
+          error:
+            err instanceof Error
+              ? err.message
+              : 'Ocurrió un error al autenticar.',
+          nombreUsuario,
+          email,
+        };
+      }
+    },
+    INITIAL_STATE
+  );
+
+  return (
+    <>
+      {state.error && (
+        <div className="mb-4 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-3.5 py-2.5 text-xs text-[#FCA5A5]">
+          {state.error}
+        </div>
+      )}
+
+      <form action={formAction} noValidate className="flex flex-col gap-4">
+        {modo === 'register' && (
+          <div>
+            <label className={labelClass}>Nombre de Usuario</label>
+            <input
+              name="nombreUsuario"
+              type="text"
+              defaultValue={state.nombreUsuario}
+              placeholder="Ej. gamer_pro99"
+              className={inputClass}
+            />
+          </div>
+        )}
+
+        <div>
+          <label className={labelClass}>Correo Electrónico</label>
+          <input
+            name="email"
+            type="email"
+            defaultValue={state.email}
+            placeholder="tu@email.com"
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label className={labelClass}>Contraseña</label>
+          <input
+            name="password"
+            type="password"
+            placeholder="••••••••"
+            className={inputClass}
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={isPending}
+          className="mt-2 nova-btn-primary text-white p-3 rounded-[30px] font-bold text-[15px] cursor-pointer disabled:opacity-50"
+        >
+          {isPending
+            ? 'Procesando...'
+            : modo === 'login'
+              ? 'Entrar a Nova Games'
+              : 'Registrarme en Nova Games'}
+        </button>
+      </form>
+    </>
+  );
+}
+
+export function PanelLogin({
   initialMode = 'login',
   onLoginExitoso,
   onCerrar,
-}) => {
+}: PanelLoginProps) {
   const [modo, setModo] = useState<'login' | 'register'>(initialMode);
-  const [nombreUsuario, setNombreUsuario] = useState('');
-  const [email, setEmail] = useState('');
-  const [clave, setClave] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setEnviando(true);
-
-    try {
-      const datos =
-        modo === 'login'
-          ? await authService.login({ email: email.trim(), password: clave })
-          : await authService.signup({
-              nombreUsuario: nombreUsuario.trim(),
-              email: email.trim(),
-              password: clave,
-              tipoUsuario: 'Cliente',
-            });
-
-      onLoginExitoso(datos.usuario);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Ocurrió un error al autenticar.');
-    } finally {
-      setEnviando(false);
-    }
-  };
 
   const alternarModo = () => {
-    setError(null);
     setModo((prev) => (prev === 'login' ? 'register' : 'login'));
   };
 
@@ -62,6 +144,7 @@ export const PanelLogin: React.FC<PanelLoginProps> = ({
             {modo === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta'}
           </h2>
           <button
+            type="button"
             onClick={onCerrar}
             className="bg-transparent border-none text-texto-secundario text-lg cursor-pointer hover:text-texto-principal"
           >
@@ -69,60 +152,11 @@ export const PanelLogin: React.FC<PanelLoginProps> = ({
           </button>
         </div>
 
-        {error && (
-          <div className="mb-4 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-3.5 py-2.5 text-xs text-[#FCA5A5]">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-          {modo === 'register' && (
-            <div>
-              <label className={labelClass}>Nombre de Usuario</label>
-              <input
-                type="text"
-                value={nombreUsuario}
-                onChange={(e) => setNombreUsuario(e.target.value)}
-                placeholder="Ej. gamer_pro99"
-                className={inputClass}
-              />
-            </div>
-          )}
-
-          <div>
-            <label className={labelClass}>Correo Electrónico</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="tu@email.com"
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label className={labelClass}>Contraseña</label>
-            <input
-              type="password"
-              value={clave}
-              onChange={(e) => setClave(e.target.value)}
-              placeholder="••••••••"
-              className={inputClass}
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={enviando}
-            className="mt-2 nova-btn-primary text-white p-3 rounded-[30px] font-bold text-[15px] cursor-pointer disabled:opacity-50"
-          >
-            {enviando
-              ? 'Procesando...'
-              : modo === 'login'
-                ? 'Entrar a Nova Games'
-                : 'Registrarme en Nova Games'}
-          </button>
-        </form>
+        <PanelLoginForm
+          key={modo}
+          modo={modo}
+          onLoginExitoso={onLoginExitoso}
+        />
 
         <div className="mt-5 text-center text-xs text-texto-secundario">
           {modo === 'login' ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?'}{' '}
@@ -137,4 +171,4 @@ export const PanelLogin: React.FC<PanelLoginProps> = ({
       </div>
     </div>
   );
-};
+}

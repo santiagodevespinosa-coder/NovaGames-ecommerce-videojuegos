@@ -1,20 +1,20 @@
-// src/components/juegos/CartaJuego.tsx
-import React, { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { Juego } from '../../types';
 import { getPortraitImageUrl } from '../../utils/gameImages';
 import { playClick, playHoverTick } from '../../utils/novaAudio';
+import { formatearPrecio } from '../../utils/precio';
 import { navigateWithTransition } from '../../utils/viewTransition';
-import type { Juego } from '../../types';
 
 interface CartaJuegoProps {
   juego: Juego;
   enBiblioteca?: boolean;
 }
 
-export const CartaJuego: React.FC<CartaJuegoProps> = ({
+export function CartaJuego({
   juego,
   enBiblioteca = false,
-}) => {
+}: CartaJuegoProps) {
   const navigate = useNavigate();
   const portraitUrl = getPortraitImageUrl(juego.imagenUrl);
   const [tilt, setTilt] = useState({
@@ -25,7 +25,7 @@ export const CartaJuego: React.FC<CartaJuegoProps> = ({
     active: false,
   });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
@@ -59,7 +59,6 @@ export const CartaJuego: React.FC<CartaJuegoProps> = ({
       }}
       className="group relative h-[440px] cursor-pointer transition-transform duration-200 ease-out will-change-transform"
     >
-      {/* External Ambient Aura Bleed (unclipped) */}
       {portraitUrl && (
         <div
           aria-hidden="true"
@@ -68,7 +67,6 @@ export const CartaJuego: React.FC<CartaJuegoProps> = ({
         />
       )}
 
-      {/* Full-Bleed Chamfered Poster */}
       <div className="nova-blade-chamfer relative w-full h-full overflow-hidden bg-bg-tarjeta border border-primario/20 group-hover:border-primario/70 shadow-[0_14px_30px_rgba(0,0,0,0.65)] group-hover:shadow-[0_24px_45px_rgba(56,189,248,0.3)] transition-all duration-300">
         {portraitUrl ? (
           <img
@@ -83,7 +81,6 @@ export const CartaJuego: React.FC<CartaJuegoProps> = ({
           </div>
         )}
 
-        {/* Holographic prismatic foil + scanlines */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 mix-blend-color-dodge transition-opacity duration-300 z-[2]"
@@ -97,10 +94,8 @@ export const CartaJuego: React.FC<CartaJuegoProps> = ({
           className="nova-holo-scanlines pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-55 transition-opacity duration-300 z-[2]"
         />
 
-        {/* Deep scrim fading artwork smoothly into floating title */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050811] via-[#050811]/35 to-transparent opacity-95 z-[2]" />
 
-        {/* Top Badges */}
         {enBiblioteca && (
           <span
             style={{ transform: tilt.active ? 'translateZ(24px)' : 'translateZ(0px)' }}
@@ -126,12 +121,11 @@ export const CartaJuego: React.FC<CartaJuegoProps> = ({
               </span>
             )}
             <span>
-              {juego.precio === 0 ? 'Gratis' : `$${juego.precio.toFixed(2)}`}
+              {formatearPrecio(juego.precio)}
             </span>
           </span>
         </div>
 
-        {/* Floating Bottom Title & Genres */}
         <div
           style={{ transform: tilt.active ? 'translateZ(28px)' : 'translateZ(0px)' }}
           className="absolute inset-x-0 bottom-0 p-4 flex flex-col gap-2 z-[3] transition-transform duration-200"
@@ -155,4 +149,4 @@ export const CartaJuego: React.FC<CartaJuegoProps> = ({
       </div>
     </div>
   );
-};
+}

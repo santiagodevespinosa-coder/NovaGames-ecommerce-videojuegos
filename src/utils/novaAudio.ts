@@ -1,5 +1,3 @@
-// src/utils/novaAudio.ts
-
 const STORAGE_KEY = 'nova_sfx_enabled';
 
 let audioCtx: AudioContext | null = null;
@@ -33,7 +31,7 @@ export function setSfxEnabled(enabled: boolean): void {
   try {
     localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0');
   } catch {
-    // Ignore storage errors in restricted contexts
+    return;
   }
 }
 

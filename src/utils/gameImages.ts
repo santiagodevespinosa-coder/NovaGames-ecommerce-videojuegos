@@ -1,5 +1,3 @@
-// src/utils/gameImages.ts
-
 const steamHeader = (appId: number) =>
   `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appId}/library_hero.jpg`;
 
@@ -38,10 +36,6 @@ function normalizeSlug(texto: string): string {
     .replace(/^-|-$/g, '');
 }
 
-/**
- * Resolves a cover image URL for a game using its slug (or title fallback)
- * when the backend `juegos` row has `imagenUrl` set to null.
- */
 export function getGameImageUrl(slug?: string, titulo?: string): string | undefined {
   if (slug && SLUG_IMAGE_MAP[slug]) {
     return SLUG_IMAGE_MAP[slug];
@@ -57,9 +51,6 @@ export function getGameImageUrl(slug?: string, titulo?: string): string | undefi
   return undefined;
 }
 
-/**
- * Resolves an embeddable YouTube trailer URL for a game by title/slug.
- */
 export function getGameTrailerUrl(titulo?: string, slug?: string): string | undefined {
   const key = slug && TRAILER_ID_MAP[slug]
     ? slug
@@ -74,10 +65,6 @@ export function getGameTrailerUrl(titulo?: string, slug?: string): string | unde
   return `https://www.youtube.com/embed/${TRAILER_ID_MAP[key]}?rel=0`;
 }
 
-/**
- * Converts a Steam landscape URL (`library_hero.jpg` / `header.jpg`) into Steam's
- * 600x900 portrait box art (`library_600x900_2x.jpg`) for vertical cards and pillars.
- */
 export function getPortraitImageUrl(imagenUrl?: string): string | undefined {
   if (!imagenUrl) return undefined;
   return imagenUrl.replace(
@@ -86,9 +73,6 @@ export function getPortraitImageUrl(imagenUrl?: string): string | undefined {
   );
 }
 
-/**
- * Calculates the final price of a game after applying its discount percentage.
- */
 export function calcularPrecioFinal(precioBase: number, descuentoPorcentaje: number): number {
   const descuento = Math.max(0, Math.min(100, descuentoPorcentaje));
   return Number((precioBase * (1 - descuento / 100)).toFixed(2));

@@ -1,8 +1,7 @@
-// src/services/resenasService.ts
 import { apiFetch } from './apiClient';
 import type { ApiMessageResponse, Resena } from '../types';
 
-export interface CreateResenaDto {
+interface CreateResenaDto {
   idUsuario: number;
   idJuego: number;
   recomendado: boolean;
