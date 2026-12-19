@@ -5,12 +5,15 @@ interface TarjetaResenaProps {
 }
 
 export function TarjetaResena({ resena }: TarjetaResenaProps) {
+  const nombreAutor = resena.nombreUsuario?.trim() || `Usuario #${resena.idUsuario}`;
+  const inicialAutor = nombreAutor.charAt(0).toUpperCase();
+
   return (
     <article className="bg-[#070B14]/70 border border-borde rounded-lg p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-cyan-500/30 to-purple-500/30 border border-primario/40 flex items-center justify-center font-mono text-[10px] font-bold text-primario">
-            U{resena.idUsuario}
+          <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-cyan-500/30 to-purple-500/30 border border-primario/40 flex items-center justify-center font-mono text-[11px] font-bold text-primario">
+            {inicialAutor}
           </div>
           <span
             className={`text-xs font-bold px-2.5 py-0.5 rounded ${
@@ -22,7 +25,7 @@ export function TarjetaResena({ resena }: TarjetaResenaProps) {
             {resena.recomendado ? '👍 Recomendado' : '👎 No recomendado'}
           </span>
           <span className="text-xs font-semibold text-texto-principal">
-            Usuario #{resena.idUsuario}
+            {nombreAutor}
           </span>
         </div>
         <span className="text-[11px] text-texto-secundario">

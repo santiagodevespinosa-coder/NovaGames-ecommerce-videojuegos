@@ -13,4 +13,18 @@ export const ordenesService = {
   async obtenerPorUsuario(idUsuario: number): Promise<OrdenResponse[]> {
     return apiFetch<OrdenResponse[]>(`/ordenes/usuario/${idUsuario}`);
   },
+
+  async completarOrden(idOrden: number): Promise<OrdenResponse> {
+    const response = await apiFetch<ApiMessageResponse<OrdenResponse>>(
+      `/ordenes/${idOrden}/completar`,
+      { method: 'POST' }
+    );
+    return response.datos;
+  },
+
+  async cancelarOrden(idOrden: number): Promise<void> {
+    await apiFetch<void>(`/ordenes/${idOrden}`, {
+      method: 'DELETE',
+    });
+  },
 };

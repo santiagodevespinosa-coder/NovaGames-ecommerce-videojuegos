@@ -1,6 +1,7 @@
 interface BotonCompraProps {
   comprando: boolean;
   yaEnBiblioteca: boolean;
+  enOrdenPendiente: boolean;
   estaLogueado: boolean;
   onClick: () => void;
   variant: 'full' | 'compact';
@@ -9,26 +10,32 @@ interface BotonCompraProps {
 export function BotonCompra({
   comprando,
   yaEnBiblioteca,
+  enOrdenPendiente,
   estaLogueado,
   onClick,
   variant,
 }: BotonCompraProps) {
+  const bloqueado = yaEnBiblioteca || enOrdenPendiente;
   const label =
     variant === 'full'
       ? comprando
-        ? 'Procesando compra...'
+        ? 'Agregando a la orden...'
         : yaEnBiblioteca
           ? 'En tu Biblioteca'
-          : estaLogueado
-            ? 'Comprar y Añadir a Biblioteca'
-            : 'Inicia sesión para comprar'
+          : enOrdenPendiente
+            ? 'En Orden Pendiente'
+            : estaLogueado
+              ? 'Agregar a la Orden'
+              : 'Inicia sesión para ordenar'
       : comprando
-        ? 'Procesando...'
+        ? 'Agregando...'
         : yaEnBiblioteca
           ? 'En tu Biblioteca'
-          : estaLogueado
-            ? 'Comprar Ahora'
-            : 'Inicia sesión';
+          : enOrdenPendiente
+            ? 'En Orden Pendiente'
+            : estaLogueado
+              ? 'Agregar a Orden'
+              : 'Inicia sesión';
 
   const sizeClasses =
     variant === 'full'
@@ -39,9 +46,9 @@ export function BotonCompra({
     <button
       type="button"
       onClick={onClick}
-      disabled={yaEnBiblioteca || comprando}
+      disabled={bloqueado || comprando}
       className={`nova-blade-chamfer text-white transition-all disabled:opacity-70 ${sizeClasses} ${
-        yaEnBiblioteca
+        bloqueado
           ? 'nova-btn-outline text-texto-secundario cursor-default'
           : 'nova-btn-primary cursor-pointer'
       }`}

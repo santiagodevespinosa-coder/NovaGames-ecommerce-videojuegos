@@ -64,7 +64,9 @@ export function useResenasJuego(idJuego: number): UseResenasJuegoResult {
 
   const agregarResena = (nueva: Resena) => {
     setState((prev) => {
-      const next = [nueva, ...(prev.loadedId === idJuego ? prev.resenas : [])];
+      const actuales = prev.loadedId === idJuego ? prev.resenas : [];
+      const sinDuplicado = actuales.filter((r) => r.idUsuario !== nueva.idUsuario);
+      const next = [nueva, ...sinDuplicado];
       gestorCache.guardar(getResenasCacheKey(idJuego), next, RESENAS_TTL_SECONDS);
       return { loadedId: idJuego, resenas: next };
     });

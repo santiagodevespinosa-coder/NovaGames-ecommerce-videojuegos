@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import libraryIcon from '../../assets/library.webp';
 import { playClick } from '../../utils/novaAudio';
 import { BannerSesionActiva } from './BannerSesionActiva';
@@ -22,6 +23,8 @@ interface BibliotecaJuegosProps {
   onRegistrarHoras?: (idJuego: number, nuevasHoras: number) => Promise<void> | void;
   ordenes?: OrdenResponse[];
   juegosCatalogo?: Juego[];
+  onCompletarOrden?: (idOrden: number) => Promise<void>;
+  onCancelarOrden?: (idOrden: number) => Promise<void>;
 }
 
 // Cantidad fija de tiempo que se suma al cerrar un juego que simulamos haber jugado
@@ -34,9 +37,20 @@ export function BibliotecaJuegos({
   onRegistrarHoras,
   ordenes = [],
   juegosCatalogo = [],
+  onCompletarOrden,
+  onCancelarOrden,
 }: BibliotecaJuegosProps) {
-  // Solo para elegir que mostramos si la biblioteca o las ordenes. Por default la biblioteca
-  const [tab, setTab] = useState<'juegos' | 'ordenes'>('juegos');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get('tab') === 'ordenes' ? 'ordenes' : 'juegos';
+  const ordenesPendientes = ordenes.filter((o) => o.estado === 'Pendiente').length;
+
+  const setTab = (nextTab: 'juegos' | 'ordenes') => {
+    if (nextTab === 'ordenes') {
+      setSearchParams({ tab: 'ordenes' });
+    } else {
+      setSearchParams({});
+    }
+  };
 
   // De aca hasta que diga "FIN SIMULACION" es SOLO PARA UI, 
   // y no tiene interes que lo revisen.
@@ -58,6 +72,11 @@ export function BibliotecaJuegos({
       titulo: juego.titulo,
       horasActuales: juego.horasJugadas,
     });
+  };
+
+  const desinstalarJuego = (id: number) => {
+    if (activeSession?.id === id) return;
+    onToggleInstalacion(id);
   };
 
   const cerrarSesionJuego = async () => {
@@ -125,6 +144,11 @@ export function BibliotecaJuegos({
             }`}
           >
             Historial de Órdenes ({ordenes.length})
+            {ordenesPendientes > 0 && (
+              <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">
+                {ordenesPendientes} pend.
+              </span>
+            )}
           </button>
         </div>
       </div>
@@ -139,7 +163,12 @@ export function BibliotecaJuegos({
 
       {/* Swtich para mostrar las ordenes o los juegos segun lo que clickee el usuario */}
       {tab === 'ordenes' && (
-        <HistorialOrdenes ordenes={ordenes} juegosCatalogo={juegosCatalogo} />
+        <HistorialOrdenes
+          ordenes={ordenes}
+          juegosCatalogo={juegosCatalogo}
+          onCompletarOrden={onCompletarOrden}
+          onCancelarOrden={onCancelarOrden}
+        />
       )}
 
       {tab !== 'ordenes' && juegosBiblioteca.length === 0 && (
@@ -155,9 +184,11 @@ export function BibliotecaJuegos({
               key={juego.id}
               juego={juego}
               installState={installing[juego.id]}
+              estaJugando={activeSession?.id === juego.id}
+              guardandoHoras={activeSession?.id === juego.id && guardandoHoras}
               onIniciarInstalacion={iniciarInstalacion}
               onIniciarJuego={iniciarJuego}
-              onDesinstalar={onToggleInstalacion}
+              onDesinstalar={desinstalarJuego}
             />
           ))}
         </div>

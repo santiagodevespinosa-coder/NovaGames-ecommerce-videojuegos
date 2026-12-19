@@ -129,7 +129,11 @@ export function useBibliotecaUsuario({
     });
   };
 
-  const comprarJuego = async (juegoComprado: Juego) => {
+  const juegosEnOrdenPendiente = ordenesUsuario
+    .filter((o) => o.estado === 'Pendiente')
+    .flatMap((o) => o.detalles.map((d) => d.idJuego));
+
+  const agregarAOrden = async (juegoAgregado: Juego) => {
     if (idUsuario === undefined) return;
 
     await ordenesService.crearOrden({
@@ -137,11 +141,38 @@ export function useBibliotecaUsuario({
       metodoPago: 'Tarjeta',
       detalles: [
         {
-          idJuego: juegoComprado.id,
-          precioComprado: juegoComprado.precio,
+          idJuego: juegoAgregado.id,
+          precioComprado: juegoAgregado.precio,
         },
       ],
     });
+
+    const cacheKey = getBibliotecaCacheKey(idUsuario);
+    gestorCache.invalidar(cacheKey);
+
+    const ordenesActualizadas = await ordenesService
+      .obtenerPorUsuario(idUsuario)
+      .catch(() => ordenesUsuario);
+
+    setBibliotecaState((prev) => {
+      const items = prev.idUsuario === idUsuario ? prev.items : [];
+      gestorCache.guardar(
+        cacheKey,
+        { items, ordenes: ordenesActualizadas },
+        BIBLIOTECA_TTL_SECONDS
+      );
+      return {
+        idUsuario,
+        items,
+        ordenes: ordenesActualizadas,
+      };
+    });
+  };
+
+  const completarOrden = async (idOrden: number) => {
+    if (idUsuario === undefined) return;
+
+    const ordenCompletada = await ordenesService.completarOrden(idOrden);
 
     const cacheKey = getBibliotecaCacheKey(idUsuario);
     gestorCache.invalidar(cacheKey);
@@ -160,14 +191,48 @@ export function useBibliotecaUsuario({
       items: itemsActualizados,
       ordenes: ordenesActualizadas,
     });
-    onJuegoComprado(juegoComprado);
+
+    const primerDetalle = ordenCompletada.detalles[0];
+    if (primerDetalle) {
+      const juegoComprado = juegos.find((j) => j.id === primerDetalle.idJuego);
+      if (juegoComprado) {
+        onJuegoComprado(juegoComprado);
+      }
+    }
+  };
+
+  const cancelarOrden = async (idOrden: number) => {
+    if (idUsuario === undefined) return;
+
+    await ordenesService.cancelarOrden(idOrden);
+
+    const cacheKey = getBibliotecaCacheKey(idUsuario);
+    gestorCache.invalidar(cacheKey);
+
+    setBibliotecaState((prev) => {
+      const items = prev.idUsuario === idUsuario ? prev.items : [];
+      const nextOrdenes = prev.ordenes.filter((o) => o.idOrden !== idOrden);
+      gestorCache.guardar(
+        cacheKey,
+        { items, ordenes: nextOrdenes },
+        BIBLIOTECA_TTL_SECONDS
+      );
+      return {
+        idUsuario,
+        items,
+        ordenes: nextOrdenes,
+      };
+    });
   };
 
   return {
     biblioteca,
     ordenesUsuario,
+    juegosEnOrdenPendiente,
     toggleInstalacion,
     registrarHoras,
-    comprarJuego,
+    agregarAOrden,
+    completarOrden,
+    cancelarOrden,
   };
 }

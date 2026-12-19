@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { Juego } from '../../../types';
 import { BotonCompra } from './BotonCompra';
 import { formatearPrecio } from '../../../utils/precio';
@@ -6,6 +7,7 @@ import type { EstadoCompra } from './useCompraJuego';
 interface TarjetaCompraProps {
   juego: Juego;
   yaEnBiblioteca: boolean;
+  enOrdenPendiente: boolean;
   estaLogueado: boolean;
   compra: EstadoCompra;
 }
@@ -13,6 +15,7 @@ interface TarjetaCompraProps {
 export function TarjetaCompra({
   juego,
   yaEnBiblioteca,
+  enOrdenPendiente,
   estaLogueado,
   compra,
 }: TarjetaCompraProps) {
@@ -51,6 +54,7 @@ export function TarjetaCompra({
         <BotonCompra
           comprando={compra.comprando}
           yaEnBiblioteca={yaEnBiblioteca}
+          enOrdenPendiente={enOrdenPendiente}
           estaLogueado={estaLogueado}
           onClick={compra.manejarCompra}
           variant="full"
@@ -61,10 +65,19 @@ export function TarjetaCompra({
             {compra.error}
           </p>
         )}
-        {compra.mensaje && (
-          <p className="mt-3 mb-0 rounded-lg border border-exito/40 bg-exito/10 px-3 py-2 text-xs text-exito">
-            {compra.mensaje}
-          </p>
+        {(compra.mensaje || (enOrdenPendiente && !yaEnBiblioteca)) && (
+          <div className="mt-3 rounded-lg border border-primario/40 bg-primario/10 px-3 py-2 text-xs text-texto-principal flex flex-col gap-1.5">
+            <span>
+              {compra.mensaje ??
+                'Este juego ya está en tu historial de órdenes como pendiente.'}
+            </span>
+            <Link
+              to="/biblioteca?tab=ordenes"
+              className="text-primario font-bold no-underline hover:underline"
+            >
+              Ir a Historial de Órdenes para comprar →
+            </Link>
+          </div>
         )}
       </div>
     </div>

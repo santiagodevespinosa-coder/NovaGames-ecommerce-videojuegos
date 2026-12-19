@@ -106,7 +106,7 @@ export function Header({
               <button
                 onClick={() => {
                   playClick();
-                  navigateWithTransition(navigate, '/admin');
+                  navigateWithTransition(navigate, '/agregar-juego');
                 }}
                 className="nova-btn-outline nova-blade-chamfer text-primario py-2 px-5 font-bold text-[13px] cursor-pointer"
               >
@@ -114,9 +114,17 @@ export function Header({
               </button>
             )}
 
-            <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                playClick();
+                navigateWithTransition(navigate, '/biblioteca');
+              }}
+              title="Ir a Mi Biblioteca"
+              className="group flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer text-left"
+            >
               <div className="flex flex-col items-end leading-tight">
-                <span className="text-texto-principal text-sm font-semibold">
+                <span className="text-texto-principal group-hover:text-primario transition-colors text-sm font-semibold">
                   {usuarioLogueado.nombreUsuario}
                 </span>
                 <span className="flex items-center gap-1 text-[11px] text-exito font-medium">
@@ -124,12 +132,12 @@ export function Header({
                   online
                 </span>
               </div>
-              <div className="p-[2px] rounded-full bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-500 shadow-[0_0_12px_rgba(56,189,248,0.45)]">
+              <div className="p-[2px] rounded-full bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-500 shadow-[0_0_12px_rgba(56,189,248,0.45)] group-hover:scale-105 transition-transform">
                 <div className="w-8 h-8 rounded-full bg-bg-superficie flex items-center justify-center text-primario font-extrabold text-sm">
                   {usuarioLogueado.nombreUsuario.charAt(0).toUpperCase()}
                 </div>
               </div>
-            </div>
+            </button>
 
             <button
               onClick={handleCerrarSesion}

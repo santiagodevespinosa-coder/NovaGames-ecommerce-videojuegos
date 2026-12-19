@@ -5,6 +5,7 @@ import type { Resena } from '../../../types';
 
 interface FormularioResenaProps {
   idJuego: number;
+  yaTieneResena: boolean;
   onResenaCreada: (nueva: Resena) => void;
 }
 
@@ -20,6 +21,7 @@ const INITIAL_STATE: ReviewFormState = {
 
 export function FormularioResena({
   idJuego,
+  yaTieneResena,
   onResenaCreada,
 }: FormularioResenaProps) {
   const { usuarioLogueado, abrirModalAuth } = useAuth();
@@ -33,15 +35,33 @@ export function FormularioResena({
       }
 
       const rawComentario = String(formData.get('comentario') ?? '');
+      const comentarioLimpio = rawComentario.trim();
+
+      if (yaTieneResena) {
+        return {
+          error: 'Ya publicaste una reseña para este juego. Solo puedes tener una reseña por juego.',
+          draft: rawComentario,
+        };
+      }
+
+      if (!comentarioLimpio) {
+        return {
+          error: 'La reseña no puede estar vacía. Escribe tu opinión antes de publicar.',
+          draft: '',
+        };
+      }
 
       try {
         const nueva = await resenasService.crearResena({
           idUsuario: usuarioLogueado.idUsuario,
           idJuego,
           recomendado,
-          comentario: rawComentario.trim() || null,
+          comentario: comentarioLimpio,
         });
-        onResenaCreada(nueva);
+        onResenaCreada({
+          ...nueva,
+          nombreUsuario: nueva.nombreUsuario ?? usuarioLogueado.nombreUsuario,
+        });
         return INITIAL_STATE;
       } catch (err) {
         return {
@@ -69,6 +89,16 @@ export function FormularioResena({
         >
           Iniciar Sesión
         </button>
+      </div>
+    );
+  }
+
+  if (yaTieneResena) {
+    return (
+      <div className="mb-8 bg-[#070B14]/70 border border-primario/30 rounded-lg p-4">
+        <p className="m-0 text-sm text-texto-secundario">
+          Ya publicaste una reseña para este juego. Solo se permite una reseña por usuario en cada juego.
+        </p>
       </div>
     );
   }
@@ -110,6 +140,7 @@ export function FormularioResena({
       <textarea
         name="comentario"
         defaultValue={state.draft}
+        required
         placeholder="Escribe tu opinión sobre el juego..."
         rows={3}
         className="w-full p-3 bg-bg-superficie/90 border border-borde rounded-lg text-texto-principal text-sm outline-none box-border resize-y focus:border-primario mb-3"

@@ -5,7 +5,8 @@ import type { Juego } from '../../../types';
 interface UseCompraJuegoParams {
   juego: Juego;
   yaEnBiblioteca: boolean;
-  onComprarJuego: (juegoComprado: Juego) => Promise<void>;
+  enOrdenPendiente: boolean;
+  onAgregarAOrden: (juego: Juego) => Promise<void>;
 }
 
 export interface EstadoCompra {
@@ -18,7 +19,8 @@ export interface EstadoCompra {
 export function useCompraJuego({
   juego,
   yaEnBiblioteca,
-  onComprarJuego,
+  enOrdenPendiente,
+  onAgregarAOrden,
 }: UseCompraJuegoParams): EstadoCompra {
   const { usuarioLogueado, abrirModalAuth } = useAuth();
   const [comprando, startTransition] = useTransition();
@@ -35,23 +37,23 @@ export function useCompraJuego({
       return;
     }
 
-    if (yaEnBiblioteca || comprando) {
+    if (yaEnBiblioteca || enOrdenPendiente || comprando) {
       return;
     }
 
     startTransition(async () => {
       try {
-        await onComprarJuego(juego);
+        await onAgregarAOrden(juego);
         setFeedback({
           error: null,
-          mensaje: `¡Compra exitosa! ${juego.titulo} se ha añadido a tu Biblioteca.`,
+          mensaje: `${juego.titulo} se agregó a tu orden en estado Pendiente.`,
         });
       } catch (err) {
         setFeedback({
           error:
             err instanceof Error
               ? err.message
-              : 'No se pudo completar la compra.',
+              : 'No se pudo agregar el juego a la orden.',
           mensaje: null,
         });
       }

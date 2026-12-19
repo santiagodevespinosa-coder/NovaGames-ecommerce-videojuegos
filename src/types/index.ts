@@ -118,8 +118,9 @@ export interface Resena {
   idUsuario: number;
   idJuego: number;
   recomendado: boolean;
-  comentario: string | null;
+  comentario: string;
   fechaPublicacion: string;
+  nombreUsuario?: string | null;
 }
 
 export interface RawgSearchResult {

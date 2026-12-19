@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { PanelLogin } from './components/auth/PanelLogin';
 import { KeycardMintModal } from './components/biblioteca/KeycardMintModal';
 import { Footer } from './components/layout/Footer';
@@ -23,6 +24,13 @@ export function App() {
   const [auraImageUrl, setAuraImageUrl] = useState<string | undefined>(undefined);
   const [sfxEnabled, setSfxState] = useState(() => getSfxEnabled());
   const [mintedGame, setMintedGame] = useState<Juego | null>(null);
+  const { pathname } = useLocation();
+  const mainRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    mainRef.current?.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname]);
 
   const catalogo = useCatalogoJuegos();
   const bibliotecaUsuario = useBibliotecaUsuario({
@@ -65,7 +73,7 @@ export function App() {
           onToggleSfx={handleToggleSfx}
         />
 
-        <main className="p-4 sm:p-6 lg:p-10 flex-1 box-border overflow-y-auto">
+        <main ref={mainRef} className="p-4 sm:p-6 lg:p-10 flex-1 box-border overflow-y-auto">
           {catalogo.avisoJuegos && (
             <div className="mb-6 rounded-xl border border-primario/40 bg-primario/10 px-4 py-3 text-sm text-primario">
               {catalogo.avisoJuegos}
@@ -80,10 +88,13 @@ export function App() {
             cargandoJuegos={catalogo.cargandoJuegos}
             biblioteca={bibliotecaUsuario.biblioteca}
             ordenesUsuario={bibliotecaUsuario.ordenesUsuario}
+            juegosEnOrdenPendiente={bibliotecaUsuario.juegosEnOrdenPendiente}
             onActiveGameChange={setAuraImageUrl}
             onToggleInstalacion={bibliotecaUsuario.toggleInstalacion}
             onRegistrarHoras={bibliotecaUsuario.registrarHoras}
-            onComprarJuego={bibliotecaUsuario.comprarJuego}
+            onAgregarAOrden={bibliotecaUsuario.agregarAOrden}
+            onCompletarOrden={bibliotecaUsuario.completarOrden}
+            onCancelarOrden={bibliotecaUsuario.cancelarOrden}
           />
         </main>
 

@@ -5,7 +5,7 @@ interface CreateResenaDto {
   idUsuario: number;
   idJuego: number;
   recomendado: boolean;
-  comentario: string | null;
+  comentario: string;
 }
 
 export const resenasService = {

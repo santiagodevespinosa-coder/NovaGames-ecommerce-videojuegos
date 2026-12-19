@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '../../../hooks/useAuth';
 import type { Resena } from '../../../types';
 import { playClick } from '../../../utils/novaAudio';
 import { FormularioResena } from './FormularioResena';
@@ -29,7 +30,13 @@ export function SeccionResenas({
   porcentajePositivo,
   onResenaCreada,
 }: SeccionResenasProps) {
+  const { usuarioLogueado } = useAuth();
   const [filtro, setFiltro] = useState<FiltroResena>('todas');
+
+  const yaTieneResena =
+    !cargando &&
+    Boolean(usuarioLogueado) &&
+    resenas.some((r) => r.idUsuario === usuarioLogueado?.idUsuario);
 
   const resenasFiltradas = resenas.filter((r) =>
     filtro === 'todas'
@@ -78,6 +85,7 @@ export function SeccionResenas({
 
       <FormularioResena
         idJuego={idJuego}
+        yaTieneResena={yaTieneResena}
         onResenaCreada={onResenaCreada}
       />
 

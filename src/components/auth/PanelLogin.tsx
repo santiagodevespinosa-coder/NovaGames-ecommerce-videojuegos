@@ -39,6 +39,14 @@ function PanelLoginForm({ modo, onLoginExitoso }: PanelLoginFormProps) {
       const email = String(formData.get('email') ?? '').trim();
       const password = String(formData.get('password') ?? '');
 
+      if (modo === 'register' && password.length < 8) {
+        return {
+          error: 'La contraseña debe tener al menos 8 caracteres.',
+          nombreUsuario,
+          email,
+        };
+      }
+
       try {
         const datos =
           modo === 'login'
@@ -100,11 +108,14 @@ function PanelLoginForm({ modo, onLoginExitoso }: PanelLoginFormProps) {
         </div>
 
         <div>
-          <label className={labelClass}>Contraseña</label>
+          <label className={labelClass}>
+            Contraseña {modo === 'register' && <span className="text-xs text-texto-secundario/80">(mínimo 8 caracteres)</span>}
+          </label>
           <input
             name="password"
             type="password"
-            placeholder="••••••••"
+            minLength={modo === 'register' ? 8 : undefined}
+            placeholder={modo === 'register' ? 'Mínimo 8 caracteres' : '••••••••'}
             className={inputClass}
           />
         </div>

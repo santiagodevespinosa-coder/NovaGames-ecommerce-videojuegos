@@ -6,6 +6,7 @@ import type { EstadoCompra } from './useCompraJuego';
 interface BarraCompraStickyProps {
   juego: Juego;
   yaEnBiblioteca: boolean;
+  enOrdenPendiente: boolean;
   estaLogueado: boolean;
   compra: EstadoCompra;
 }
@@ -13,6 +14,7 @@ interface BarraCompraStickyProps {
 export function BarraCompraSticky({
   juego,
   yaEnBiblioteca,
+  enOrdenPendiente,
   estaLogueado,
   compra,
 }: BarraCompraStickyProps) {
@@ -33,6 +35,7 @@ export function BarraCompraSticky({
         <BotonCompra
           comprando={compra.comprando}
           yaEnBiblioteca={yaEnBiblioteca}
+          enOrdenPendiente={enOrdenPendiente}
           estaLogueado={estaLogueado}
           onClick={compra.manejarCompra}
           variant="compact"

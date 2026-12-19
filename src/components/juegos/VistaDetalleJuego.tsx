@@ -13,31 +13,36 @@ import { useResenasJuego } from './detalle/useResenasJuego';
 
 interface VistaDetalleJuegoProps {
   juegos: Juego[];
-  onComprarJuego: (juegoComprado: Juego) => Promise<void>;
+  onAgregarAOrden: (juego: Juego) => Promise<void>;
   juegosEnBiblioteca: number[];
+  juegosEnOrdenPendiente: number[];
 }
 
 interface VistaDetalleContenidoProps {
   juego: Juego;
   juegos: Juego[];
-  onComprarJuego: (juegoComprado: Juego) => Promise<void>;
+  onAgregarAOrden: (juego: Juego) => Promise<void>;
   juegosEnBiblioteca: number[];
+  juegosEnOrdenPendiente: number[];
 }
 
 function VistaDetalleContenido({
   juego,
   juegos,
-  onComprarJuego,
+  onAgregarAOrden,
   juegosEnBiblioteca,
+  juegosEnOrdenPendiente,
 }: VistaDetalleContenidoProps) {
   const { usuarioLogueado } = useAuth();
   const yaEnBiblioteca = juegosEnBiblioteca.includes(juego.id);
+  const enOrdenPendiente = juegosEnOrdenPendiente.includes(juego.id);
   const estaLogueado = Boolean(usuarioLogueado);
 
   const compra = useCompraJuego({
     juego,
     yaEnBiblioteca,
-    onComprarJuego,
+    enOrdenPendiente,
+    onAgregarAOrden,
   });
 
   const { resenas, cargando, totalResenas, porcentajePositivo, agregarResena } =
@@ -57,6 +62,7 @@ function VistaDetalleContenido({
           <TarjetaCompra
             juego={juego}
             yaEnBiblioteca={yaEnBiblioteca}
+            enOrdenPendiente={enOrdenPendiente}
             estaLogueado={estaLogueado}
             compra={compra}
           />
@@ -82,6 +88,7 @@ function VistaDetalleContenido({
         <BarraCompraSticky
           juego={juego}
           yaEnBiblioteca={yaEnBiblioteca}
+          enOrdenPendiente={enOrdenPendiente}
           estaLogueado={estaLogueado}
           compra={compra}
         />
@@ -92,8 +99,9 @@ function VistaDetalleContenido({
 
 export function VistaDetalleJuego({
   juegos,
-  onComprarJuego,
+  onAgregarAOrden,
   juegosEnBiblioteca,
+  juegosEnOrdenPendiente,
 }: VistaDetalleJuegoProps) {
   const { id } = useParams<{ id: string }>();
   const juegoEncontrado = juegos.find((j) => j.id === Number(id));
@@ -114,8 +122,9 @@ export function VistaDetalleJuego({
       key={juegoEncontrado.id}
       juego={juegoEncontrado}
       juegos={juegos}
-      onComprarJuego={onComprarJuego}
+      onAgregarAOrden={onAgregarAOrden}
       juegosEnBiblioteca={juegosEnBiblioteca}
+      juegosEnOrdenPendiente={juegosEnOrdenPendiente}
     />
   );
 }

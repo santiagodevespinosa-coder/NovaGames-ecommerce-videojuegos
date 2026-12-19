@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { PanelAdmin } from '../components/admin/PanelAdmin';
 import { RutaProtegida } from '../components/auth/RutaProtegida';
 import {
@@ -18,10 +18,13 @@ interface AppRoutesProps {
   cargandoJuegos: boolean;
   biblioteca: JuegoBiblioteca[];
   ordenesUsuario: OrdenResponse[];
+  juegosEnOrdenPendiente: number[];
   onActiveGameChange: (imagenUrl?: string) => void;
   onToggleInstalacion: (idJuego: number) => void;
   onRegistrarHoras: (idJuego: number, nuevasHoras: number) => Promise<void>;
-  onComprarJuego: (juegoComprado: Juego) => Promise<void>;
+  onAgregarAOrden: (juego: Juego) => Promise<void>;
+  onCompletarOrden: (idOrden: number) => Promise<void>;
+  onCancelarOrden: (idOrden: number) => Promise<void>;
 }
 
 export function AppRoutes({
@@ -32,10 +35,13 @@ export function AppRoutes({
   cargandoJuegos,
   biblioteca,
   ordenesUsuario,
+  juegosEnOrdenPendiente,
   onActiveGameChange,
   onToggleInstalacion,
   onRegistrarHoras,
-  onComprarJuego,
+  onAgregarAOrden,
+  onCompletarOrden,
+  onCancelarOrden,
 }: AppRoutesProps) {
   const juegosEnBiblioteca = biblioteca.map((juego) => juego.id);
 
@@ -61,14 +67,15 @@ export function AppRoutes({
         element={
           <VistaDetalleJuego
             juegos={juegos}
-            onComprarJuego={onComprarJuego}
+            onAgregarAOrden={onAgregarAOrden}
             juegosEnBiblioteca={juegosEnBiblioteca}
+            juegosEnOrdenPendiente={juegosEnOrdenPendiente}
           />
         }
       />
 
       {/* RutaProtegida es la pagina default que se mostrara si el usuario no esta autenticado 
-      para las rutas /biblioteca y /admin*/}
+      para las rutas /biblioteca y /agregar-juego*/}
       <Route element={<RutaProtegida />}>
         <Route
           path="/biblioteca"
@@ -79,6 +86,8 @@ export function AppRoutes({
               onRegistrarHoras={onRegistrarHoras}
               ordenes={ordenesUsuario}
               juegosCatalogo={juegos}
+              onCompletarOrden={onCompletarOrden}
+              onCancelarOrden={onCancelarOrden}
             />
           }
         />
@@ -91,8 +100,12 @@ export function AppRoutes({
         }
       >
         <Route
-          path="/admin"
+          path="/agregar-juego"
           element={<PanelAdmin juegos={juegos} setJuegos={setJuegos} />}
+        />
+        <Route
+          path="/admin"
+          element={<Navigate to="/agregar-juego" replace />}
         />
       </Route>
     </Routes>
